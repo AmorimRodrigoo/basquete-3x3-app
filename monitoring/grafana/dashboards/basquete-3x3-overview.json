@@ -1,0 +1,96 @@
+{
+  "uid": "basquete-3x3-overview",
+  "title": "Basquete 3x3 - Visão Geral do Torneio",
+  "tags": ["basquete-3x3", "postgresql", "torneio"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Total de Equipes Inscritas",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-basquete3x3"
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS total_equipes FROM equipes;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "orange", "value": null },
+              { "color": "green", "value": 4 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Cidades Representadas",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-basquete3x3"
+      },
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT COUNT(DISTINCT LOWER(TRIM(cidade))) AS total_cidades FROM equipes;"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "blue" }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Equipes por Cidade",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-basquete3x3"
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT cidade, COUNT(*) AS quantidade FROM equipes GROUP BY cidade ORDER BY quantidade DESC LIMIT 15;"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Últimas Equipes Cadastradas",
+      "datasource": {
+        "type": "postgres",
+        "uid": "postgres-basquete3x3"
+      },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 6 },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawSql": "SELECT id, nome_time AS \"Nome do Time\", capitao AS \"Capitão\", cidade AS \"Cidade\", criado_em AS \"Inscrito em\" FROM equipes ORDER BY id DESC LIMIT 20;"
+        }
+      ]
+    }
+  ]
+}

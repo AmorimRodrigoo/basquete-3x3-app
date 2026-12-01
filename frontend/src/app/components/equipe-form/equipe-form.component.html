@@ -1,0 +1,89 @@
+<section class="card" aria-labelledby="titulo-formulario">
+  <header class="card__header">
+    <span class="card__eyebrow">Inscrição Oficial</span>
+    <h2 id="titulo-formulario" class="card__title">Cadastrar Equipe</h2>
+    <p class="card__subtitle">
+      Registre um trio de Basquete 3x3 para participar do campeonato.
+    </p>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form" novalidate>
+    <div class="field">
+      <label for="nomeTime" class="field__label">Nome do Time</label>
+      <input
+        id="nomeTime"
+        type="text"
+        formControlName="nomeTime"
+        placeholder="Ex.: Street Kings 3x3"
+        maxlength="120"
+        required
+        autocomplete="organization"
+        [attr.aria-invalid]="campoInvalido('nomeTime')"
+        class="field__input"
+        [class.field__input--error]="campoInvalido('nomeTime')"
+      />
+      @if (campoInvalido('nomeTime')) {
+        <span class="field__error">Informe o nome do time.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="capitao" class="field__label">Capitão</label>
+      <input
+        id="capitao"
+        type="text"
+        formControlName="capitao"
+        placeholder="Ex.: Lucas Silva"
+        maxlength="120"
+        required
+        autocomplete="name"
+        [attr.aria-invalid]="campoInvalido('capitao')"
+        class="field__input"
+        [class.field__input--error]="campoInvalido('capitao')"
+      />
+      @if (campoInvalido('capitao')) {
+        <span class="field__error">Informe o nome do capitão.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="cidade" class="field__label">Cidade</label>
+      <input
+        id="cidade"
+        type="text"
+        formControlName="cidade"
+        placeholder="Ex.: São Paulo - SP"
+        maxlength="120"
+        required
+        autocomplete="address-level2"
+        [attr.aria-invalid]="campoInvalido('cidade')"
+        class="field__input"
+        [class.field__input--error]="campoInvalido('cidade')"
+      />
+      @if (campoInvalido('cidade')) {
+        <span class="field__error">Informe a cidade da equipe.</span>
+      }
+    </div>
+
+    @if (mensagemSucesso) {
+      <div class="alert alert--success" role="status" aria-live="polite">
+        {{ mensagemSucesso }}
+      </div>
+    }
+
+    @if (mensagemErro) {
+      <div class="alert alert--error" role="alert" aria-live="assertive">
+        {{ mensagemErro }}
+      </div>
+    }
+
+    <button type="submit" class="btn-submit" [disabled]="enviando">
+      @if (enviando) {
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Inscrevendo equipe...</span>
+      } @else {
+        <span>Inscrever Equipe</span>
+      }
+    </button>
+  </form>
+</section>

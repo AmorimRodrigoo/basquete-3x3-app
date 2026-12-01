@@ -1,0 +1,33 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL-Basquete3x3
+    uid: postgres-basquete3x3
+    type: postgres
+    access: proxy
+    url: db:5432
+    user: basquete
+    isDefault: true
+    editable: true
+    jsonData:
+      database: basquete3x3
+      sslmode: disable
+      postgresVersion: 1600
+    secureJsonData:
+      password: basquete123
+
+  - name: Zabbix
+    uid: zabbix-api
+    type: alexanderzobnin-zabbix-datasource
+    access: proxy
+    url: http://zabbix-web-nginx-pgsql:8080/api_jsonrpc.php
+    editable: true
+    jsonData:
+      authType: userLogin
+      username: Admin
+      trends: true
+      trendsFrom: 7d
+      trendsRange: 4d
+      cacheTTL: 1h
+    secureJsonData:
+      password: zabbix

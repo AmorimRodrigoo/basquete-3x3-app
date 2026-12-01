@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS equipes (
+    id BIGSERIAL PRIMARY KEY,
+    nome_time VARCHAR(120) NOT NULL,
+    capitao VARCHAR(120) NOT NULL,
+    cidade VARCHAR(120) NOT NULL,
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_equipes_cidade ON equipes (cidade);

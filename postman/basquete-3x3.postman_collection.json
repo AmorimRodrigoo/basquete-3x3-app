@@ -1,0 +1,160 @@
+{
+  "info": {
+    "_postman_id": "a6d7b9e4-3f21-4c88-9b7a-3x3basquete01",
+    "name": "Basquete 3x3 - API de Equipes",
+    "description": "Collection oficial para validação dos endpoints REST de gerenciamento de equipes do Torneio de Basquete 3x3 (POST e GET /api/equipes).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "ultimaEquipeId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "POST - Cadastrar Equipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Resposta deve estar em JSON com a equipe criada', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "    pm.expect(jsonData.id).to.be.a('number');",
+              "    pm.expect(jsonData.nomeTime).to.eql('Street Kings 3x3');",
+              "    pm.expect(jsonData.capitao).to.eql('Lucas Silva');",
+              "    pm.expect(jsonData.cidade).to.eql('São Paulo');",
+              "    pm.collectionVariables.set('ultimaEquipeId', String(jsonData.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomeTime\": \"Street Kings 3x3\",\n  \"capitao\": \"Lucas Silva\",\n  \"cidade\": \"São Paulo\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipes"
+          ]
+        },
+        "description": "Cadastra uma nova equipe de Basquete 3x3 no PostgreSQL e retorna HTTP 201 com o objeto salvo."
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Listar Todas as Equipes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Resposta deve ser uma lista JSON de equipes', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "    if (jsonData.length > 0) {",
+              "        pm.expect(jsonData[0]).to.have.all.keys('id', 'nomeTime', 'capitao', 'cidade');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipes"
+          ]
+        },
+        "description": "Retorna HTTP 200 com a lista completa de equipes cadastradas no torneio."
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Validação de Campos Obrigatórios (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 400 Bad Request para payload inválido', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Resposta deve listar os campos com erro de validação', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.campos).to.be.an('object');",
+              "    pm.expect(jsonData.campos).to.have.property('nomeTime');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomeTime\": \"\",\n  \"capitao\": \"\",\n  \"cidade\": \"\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipes"
+          ]
+        },
+        "description": "Valida que a API rejeita cadastros com campos obrigatórios em branco."
+      },
+      "response": []
+    }
+  ]
+}

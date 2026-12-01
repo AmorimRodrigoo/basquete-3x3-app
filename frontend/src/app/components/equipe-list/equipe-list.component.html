@@ -1,0 +1,82 @@
+<section class="card" aria-labelledby="titulo-lista">
+  <header class="card__top">
+    <div>
+      <span class="card__eyebrow">Chaveamento &amp; Inscritos</span>
+      <h2 id="titulo-lista" class="card__title">
+        Equipes Cadastradas
+        <span class="badge">{{ equipes.length }}</span>
+      </h2>
+    </div>
+
+    <div class="toolbar">
+      <input
+        type="search"
+        [(ngModel)]="filtro"
+        placeholder="Filtrar por time, capitão ou cidade..."
+        aria-label="Filtrar equipes"
+        class="search-input"
+      />
+      <button
+        type="button"
+        class="btn-refresh"
+        (click)="carregarEquipes()"
+        [disabled]="carregando"
+      >
+        {{ carregando ? 'Atualizando...' : 'Atualizar' }}
+      </button>
+    </div>
+  </header>
+
+  @if (mensagemErro) {
+    <div class="state state--error" role="alert">
+      <p>{{ mensagemErro }}</p>
+      <button type="button" class="btn-retry" (click)="carregarEquipes()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (carregando && equipes.length === 0) {
+    <div class="state" aria-live="polite">
+      <div class="loader" aria-hidden="true"></div>
+      <p>Carregando equipes inscritas...</p>
+    </div>
+  } @else if (equipes.length === 0) {
+    <div class="state">
+      <p class="state__title">Nenhuma equipe cadastrada ainda</p>
+      <p class="state__desc">
+        Use o formulário ao lado para inscrever a primeira equipe do torneio 3x3.
+      </p>
+    </div>
+  } @else if (equipesFiltradas.length === 0) {
+    <div class="state">
+      <p class="state__title">Nenhum resultado para "{{ filtro }}"</p>
+      <p class="state__desc">Tente buscar por outro nome de time, capitão ou cidade.</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col" class="col-id">#</th>
+            <th scope="col">Nome do Time</th>
+            <th scope="col">Capitão</th>
+            <th scope="col">Cidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (equipe of equipesFiltradas; track equipe.id) {
+            <tr>
+              <td class="col-id">
+                <span class="id-pill">{{ equipe.id }}</span>
+              </td>
+              <td class="col-team">{{ equipe.nomeTime }}</td>
+              <td>{{ equipe.capitao }}</td>
+              <td>
+                <span class="city-tag">{{ equipe.cidade }}</span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

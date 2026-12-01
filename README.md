@@ -1,0 +1,150 @@
+# Sistema de Gerenciamento de Torneios de Basquete 3x3
+
+Aplicação web full-stack em arquitetura monorepo para cadastro e gerenciamento de equipes de torneios amadores de **Basquete 3x3**, com infraestrutura containerizada via Docker Compose, pipeline de CI/CD para Google Cloud Platform (GCP) com GitHub Actions e observabilidade completa com Zabbix e Grafana.
+
+## Stack Tecnológico
+
+- **Front-end:** Angular 19 (TypeScript, HTML, SCSS) servido via **Nginx**
+- **Back-end:** Java 21 + Spring Boot (Spring Web MVC, Spring Data JPA, Validation, Flyway)
+- **Banco de Dados:** PostgreSQL 16
+- **Containers / Orquestração:** Docker & Docker Compose
+- **Nuvem (Produção / Staging):** Google Cloud Platform (Compute Engine — Ubuntu)
+- **CI/CD:** GitHub Actions (`appleboy/ssh-action`)
+- **Monitoramento:** Zabbix (Server, Web Nginx, Agent) + Grafana
+- **Testes / Documentação de API:** Postman
+
+---
+
+## Estrutura do Projeto
+
+```text
+/
+├── backend/                              # API REST Spring Boot (Java 21)
+│   ├── src/
+│   ├── pom.xml
+│   └── Dockerfile
+├── frontend/                             # SPA Angular + Reverse Proxy Nginx
+│   ├── src/
+│   ├── package.json
+│   ├── nginx.conf
+│   └── Dockerfile
+├── monitoring/
+│   └── grafana/
+│       ├── dashboards/                   # Dashboard inicial do torneio (PostgreSQL)
+│       └── provisioning/                 # Datasources (PostgreSQL + Zabbix) e plugin Zabbix
+├── postman/
+│   └── basquete-3x3.postman_collection.json
+├── .github/
+│   └── workflows/
+│       ├── deploy-staging.yml            # Deploy automático da branch staging
+│       └── deploy-master.yml             # Deploy automático da branch master
+├── docker-compose.yml                    # Orquestração completa na rede app-network
+├── setup.sql                             # Inicialização do PostgreSQL (equipes + banco zabbix)
+├── .env.example                          # Modelo de variáveis de ambiente
+└── README.md
+```
+
+---
+
+## Como Executar com Docker Compose
+
+1. *(Opcional)* Copie o arquivo de variáveis de ambiente caso deseje personalizar credenciais:
+   ```bash
+   cp .env.example .env
+   ```
+2. Suba toda a stack na raiz do repositório:
+   ```bash
+   docker compose up -d --build
+   ```
+   *(Ou `docker-compose up -d --build` em ambientes com Compose v1).*
+
+### Serviços e Portas Expostas
+
+| Serviço | URL / Porta | Descrição |
+| :--- | :--- | :--- |
+| **Front-end (Angular + Nginx)** | `http://localhost` (porta `80`) | Interface web de inscrição e listagem de equipes |
+| **Back-end (Spring Boot API)** | `http://localhost:8080` | API REST `/api/equipes` |
+| **PostgreSQL** | `localhost:5432` | Banco `basquete3x3` (app) e banco `zabbix` |
+| **Zabbix Web** | `http://localhost:8081` | Interface web Zabbix (`Admin` / `zabbix`) |
+| **Grafana** | `http://localhost:3000` | Dashboards (`admin` / `admin`) |
+
+---
+
+## Endpoints da API REST
+
+### `POST /api/equipes`
+Cadastra uma nova equipe e retorna **HTTP 201 Created** com o registro salvo.
+
+```bash
+curl -X POST http://localhost:8080/api/equipes \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nomeTime": "Street Kings 3x3",
+    "capitao": "Lucas Silva",
+    "cidade": "São Paulo"
+  }'
+```
+
+**Resposta (`201 Created`):**
+```json
+{
+  "id": 1,
+  "nomeTime": "Street Kings 3x3",
+  "capitao": "Lucas Silva",
+  "cidade": "São Paulo"
+}
+```
+
+### `GET /api/equipes`
+Retorna **HTTP 200 OK** com a lista JSON de todas as equipes cadastradas.
+
+```bash
+curl http://localhost:8080/api/equipes
+```
+
+---
+
+## Documentação e Testes da API (Postman)
+
+A collection pronta com scripts automatizados de validação (`pm.response.to.have.status(201)`, `pm.response.to.have.status(200)` e validação de contrato JSON) está disponível em:
+
+- Arquivo da Collection: [`postman/basquete-3x3.postman_collection.json`](postman/basquete-3x3.postman_collection.json)
+- **Link da Documentação Pública no Postman:** `[INSERIR_LINK_PUBLICO_DO_POSTMAN_AQUI]`
+
+### Como publicar a documentação pública no Postman
+1. Importe `postman/basquete-3x3.postman_collection.json` no Postman.
+2. Execute o **Collection Runner** contra `http://localhost:8080` (ou IP público da VM GCP) para validar todos os testes.
+3. Clique em **View Documentation -> Publish** na Collection e substitua o placeholder acima pelo link público gerado.
+
+---
+
+## Pipeline CI/CD (GitHub Actions + GCP)
+
+O fluxo Git utiliza 3 branches principais:
+- `develop`: desenvolvimento contínuo e integração de funcionalidades.
+- `staging`: homologação — cada `push` aciona `.github/workflows/deploy-staging.yml`.
+- `master`: produção — cada `push` aciona `.github/workflows/deploy-master.yml`.
+
+### Secrets obrigatórios no GitHub (`Settings -> Secrets and variables -> Actions`)
+- `GCP_HOST`: IP externo da instância Compute Engine (Ubuntu).
+- `GCP_USERNAME`: Usuário SSH da VM no GCP.
+- `GCP_SSH_KEY`: Chave privada SSH correspondente à chave pública configurada na VM.
+
+*(Opcional)* Defina as variáveis de repositório `GCP_STAGING_DIR` e `GCP_PROD_DIR` caso o projeto esteja clonado fora de `~/basquete-3x3-app`.
+
+### Portas de Firewall na VM do GCP
+Libere no Firewall VPC do GCP as portas TCP: `80` (Frontend), `8080` (API), `8081` (Zabbix Web) e `3000` (Grafana).
+
+---
+
+## Monitoramento (Zabbix + Grafana)
+
+1. **Zabbix (`http://<HOST>:8081`):**
+   - Login padrão: `Admin` / `zabbix`.
+   - O `zabbix-agent` conecta automaticamente ao `zabbix-server-pgsql` utilizando o host `Zabbix server` para coletar métricas de **CPU e RAM** da VM.
+2. **Grafana (`http://<HOST>:3000`):**
+   - Login padrão: `admin` / `admin`.
+   - O container já instala automaticamente o plugin oficial `alexanderzobnin-zabbix-app` e provisiona:
+     - Datasource **PostgreSQL-Basquete3x3** (conectado ao banco da aplicação).
+     - Datasource **Zabbix** (conectado à API JSON-RPC `http://zabbix-web-nginx-pgsql:8080/api_jsonrpc.php`).
+     - Dashboard inicial **Basquete 3x3 - Visão Geral do Torneio** (total de equipes, cidades representadas, gráfico por cidade e tabela de últimas inscrições).
