@@ -4,7 +4,7 @@
   "tags": ["basquete-3x3", "postgresql", "zabbix", "docker", "aws", "torneio"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 3,
+  "version": 4,
   "refresh": "15s",
   "panels": [
     {
@@ -218,7 +218,7 @@
           "group": { "filter": "/.*/" },
           "host": { "filter": "Zabbix server" },
           "itemTag": { "filter": "" },
-          "item": { "filter": "Docker: Containers running" },
+          "item": { "filter": "/^(Docker: )?Containers running$/" },
           "options": {
             "showDisabledItems": false,
             "skipEmptyValues": false,
@@ -262,7 +262,7 @@
           "group": { "filter": "/.*/" },
           "host": { "filter": "Zabbix server" },
           "itemTag": { "filter": "" },
-          "item": { "filter": "Docker: Containers stopped" },
+          "item": { "filter": "/^(Docker: )?Containers stopped$/" },
           "options": {
             "showDisabledItems": false,
             "skipEmptyValues": false,
@@ -306,7 +306,7 @@
           "group": { "filter": "/.*/" },
           "host": { "filter": "Zabbix server" },
           "itemTag": { "filter": "" },
-          "item": { "filter": "Docker: Containers total" },
+          "item": { "filter": "/^(Docker: )?Containers total$/" },
           "options": {
             "showDisabledItems": false,
             "skipEmptyValues": false,
@@ -342,7 +342,7 @@
           "group": { "filter": "/.*/" },
           "host": { "filter": "Zabbix server" },
           "itemTag": { "filter": "" },
-          "item": { "filter": "/Container .*: CPU percent usage/" },
+          "item": { "filter": "/^Container .*: CPU percent usage$/" },
           "options": {
             "showDisabledItems": false,
             "skipEmptyValues": false,
@@ -385,7 +385,7 @@
           "group": { "filter": "/.*/" },
           "host": { "filter": "Zabbix server" },
           "itemTag": { "filter": "" },
-          "item": { "filter": "/Container .*: Memory usage/" },
+          "item": { "filter": "/^Container .*: Memory usage total$/" },
           "options": {
             "showDisabledItems": false,
             "skipEmptyValues": false,

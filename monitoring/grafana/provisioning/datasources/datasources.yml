@@ -28,6 +28,6 @@ datasources:
       trends: true
       trendsFrom: 7d
       trendsRange: 4d
-      cacheTTL: 1h
+      cacheTTL: 1m
     secureJsonData:
       password: zabbix
