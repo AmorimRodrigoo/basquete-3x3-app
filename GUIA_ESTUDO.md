@@ -57,6 +57,10 @@ O back-end segue a arquitetura em camadas clássica (**Controller → Service �
   - `@PostMapping`: recebe `@Valid @RequestBody EquipeRequest`, chama o service e devolve **HTTP `201 Created`** com o JSON da equipe salva.
   - `@GetMapping`: devolve **HTTP `200 OK`** com um array JSON de todas as equipes.
   - `@PutMapping("/{id}")`: recebe `@PathVariable Long id` e `@Valid @RequestBody EquipeRequest`, atualiza o registro no PostgreSQL e devolve **HTTP `200 OK`** (ou **HTTP `404 Not Found`** via `EquipeNotFoundException` se o ID não existir).
+  - `@DeleteMapping("/{id}")`: remove a equipe do PostgreSQL e devolve **HTTP `204 No Content`** (ou **HTTP `404 Not Found`**).
+- **`backend/src/main/java/_x3play/main/controller/ChaveamentoController.java`** e **`ChaveamentoService.java`** — *Playoffs (Chaves A e B):*
+  - `POST /api/chaveamento/sortear` (**HTTP `201 Created`**): ordena as equipes por `id ASC`, realiza o pareamento `1º x último`, `2º x penúltimo`, divide alternadamente entre **Chave A** e **Chave B**, gera todas as rodadas até a **Grande Final** (com `BYE` automático se o total for ímpar) e persiste em `chaveamento_partidas` (migration `V2__create_chaveamento_partidas_table.sql`).
+  - `GET /api/chaveamento` (**HTTP `200 OK`**): retorna o chaveamento salvo e calcula a flag `desatualizado` sempre que equipes forem adicionadas, editadas ou excluídas, permitindo refazer o sorteio.
 - **`backend/src/main/java/_x3play/main/dto/EquipeRequest.java`** e **`EquipeResponse.java`** — *Camada de DTOs:*
   - Usam `record` do Java (imutáveis e concisos).
   - `EquipeRequest` valida o JSON de entrada com Bean Validation (`@NotBlank` e `@Size(max = 120)`).
@@ -76,7 +80,8 @@ O back-end segue a arquitetura em camadas clássica (**Controller → Service �
 - **`frontend/src/app/models/equipe.model.ts`**: interfaces TypeScript `Equipe` e `NovaEquipe` espelhando o JSON da API.
 - **`frontend/src/app/services/equipe.service.ts`**: camada HTTP com `listarEquipes()` (`GET`), `criarEquipe()` (`POST`) e `atualizarEquipe()` (`PUT /api/equipes/{id}`).
 - **`frontend/src/app/components/equipe-form/equipe-form.component.ts`**: formulário com Reactive Forms suportando cadastro (`POST`) e modo de edição (`PUT`, com botão **Cancelar edição**), emitindo `@Output() equipeCadastrada` e `@Output() equipeAtualizada`.
-- **`frontend/src/app/components/equipe-list/equipe-list.component.ts`**: tabela com carregamento via `ngOnInit()`, filtro em tempo real e botão **Editar** por linha (`@Output() editarEquipe`) que destaca o time selecionado.
+- **`frontend/src/app/components/equipe-list/equipe-list.component.ts`**: tabela com carregamento via `ngOnInit()`, filtro em tempo real, botão **Editar** e botão **Excluir** (`DELETE /api/equipes/{id}`).
+- **`frontend/src/app/components/chaveamento/chaveamento.component.ts`**: visualização gráfica de playoffs com **Chave A**, **Grande Final** ao centro e **Chave B** espelhada, botão **Sortear Chaveamento / Refazer Sorteio** e banner de aviso automático quando a lista de equipes muda.
 - **`frontend/src/app/app.component.ts`** e **`app.component.html`**: orquestra formulário, listagem e contadores de resumo.
 - **`frontend/nginx.conf`**: serve a SPA Angular (`try_files $uri $uri/ /index.html`) e atua como **Proxy Reverso** encaminhando `/api/` para `http://backend:8080/api/`.
 

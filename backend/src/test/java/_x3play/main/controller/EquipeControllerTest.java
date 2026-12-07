@@ -2,7 +2,10 @@ package _x3play.main.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -139,5 +142,22 @@ class EquipeControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Equipe com id 999 não encontrada."));
+    }
+
+    @Test
+    void deveExcluirEquipeERetornar204() throws Exception {
+        doNothing().when(equipeService).excluir(1L);
+
+        mockMvc.perform(delete("/api/equipes/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void deveRetornar404AoExcluirEquipeInexistente() throws Exception {
+        doThrow(new EquipeNotFoundException(999L)).when(equipeService).excluir(999L);
+
+        mockMvc.perform(delete("/api/equipes/999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
     }
 }

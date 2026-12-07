@@ -115,6 +115,27 @@ curl -X PUT http://localhost:8080/api/equipes/1 \
   }'
 ```
 
+### `DELETE /api/equipes/{id}`
+Remove uma equipe cadastrada do PostgreSQL e retorna **HTTP 204 No Content** (ou **HTTP 404 Not Found**).
+
+```bash
+curl -X DELETE http://localhost:8080/api/equipes/1
+```
+
+### `POST /api/chaveamento/sortear`
+Gera (ou refaz) o sorteio do chaveamento em formato de **playoffs**, dividindo em **Chave A** e **Chave B** com pareamento por ordem de inscrição (`1º inscrito x último inscrito`, `2º x penúltimo`, etc., com suporte automático a `BYE` para número ímpar de times) e persiste os confrontos no PostgreSQL, retornando **HTTP 201 Created**.
+
+```bash
+curl -X POST http://localhost:8080/api/chaveamento/sortear
+```
+
+### `GET /api/chaveamento`
+Retorna **HTTP 200 OK** com o chaveamento atual salvo no banco (`chaveA`, `chaveB`, `grandeFinal`) e a flag `desatualizado` indicando se houve adição, edição ou exclusão de equipes desde o último sorteio.
+
+```bash
+curl http://localhost:8080/api/chaveamento
+```
+
 ---
 
 ## Documentação e Testes da API (Postman)
@@ -127,7 +148,7 @@ A collection pronta com scripts automatizados de validação (`pm.response.to.ha
 ### Como executar os testes no Postman
 1. Importe `postman/basquete-3x3.postman_collection.json` no Postman.
 2. Configure a variável `baseUrl` da Collection para `http://localhost:8080` (ou para `http://<ELASTIC_IP>:8080` na instância EC2 da AWS).
-3. Execute o **Collection Runner** para validar todos os testes automatizados (`POST 201`, `GET 200`, `PUT 200`, `PUT 404` e `POST 400`).
+3. Execute o **Collection Runner** para validar todos os testes automatizados (`POST 201`, `GET 200`, `PUT 200`, `PUT 404`, `POST 400`, `POST /chaveamento/sortear 201`, `GET /chaveamento 200` e `DELETE 204`).
 
 ---
 

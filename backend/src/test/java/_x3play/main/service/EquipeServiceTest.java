@@ -3,6 +3,7 @@ package _x3play.main.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import _x3play.main.dto.EquipeRequest;
@@ -89,5 +90,16 @@ class EquipeServiceTest {
         ))
                 .isInstanceOf(EquipeNotFoundException.class)
                 .hasMessageContaining("999");
+    }
+
+    @Test
+    void deveExcluirEquipeExistente() {
+        Equipe existente = new Equipe("Time X", "Lucas", "Curitiba");
+        existente.setId(3L);
+        when(equipeRepository.findById(3L)).thenReturn(Optional.of(existente));
+
+        equipeService.excluir(3L);
+
+        verify(equipeRepository).delete(existente);
     }
 }

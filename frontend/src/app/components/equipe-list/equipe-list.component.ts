@@ -18,10 +18,12 @@ export class EquipeListComponent implements OnInit {
   @Input() equipeSelecionadaId: number | null = null;
   @Output() equipesAtualizadas = new EventEmitter<Equipe[]>();
   @Output() editarEquipe = new EventEmitter<Equipe>();
+  @Output() equipeExcluida = new EventEmitter<number>();
 
   equipes: Equipe[] = [];
   filtro = '';
   carregando = false;
+  excluindoId: number | null = null;
   mensagemErro = '';
 
   ngOnInit(): void {
@@ -57,6 +59,33 @@ export class EquipeListComponent implements OnInit {
       equipe.id === equipeAtualizada.id ? equipeAtualizada : equipe
     );
     this.equipesAtualizadas.emit(this.equipes);
+  }
+
+  onExcluir(equipe: Equipe): void {
+    const confirmado = window.confirm(
+      `Deseja realmente excluir a equipe "${equipe.nomeTime}" (#${equipe.id})?`
+    );
+    if (!confirmado) {
+      return;
+    }
+
+    this.excluindoId = equipe.id;
+    this.mensagemErro = '';
+
+    this.equipeService
+      .excluirEquipe(equipe.id)
+      .pipe(finalize(() => (this.excluindoId = null)))
+      .subscribe({
+        next: () => {
+          this.equipes = this.equipes.filter((item) => item.id !== equipe.id);
+          this.equipesAtualizadas.emit(this.equipes);
+          this.equipeExcluida.emit(equipe.id);
+        },
+        error: () => {
+          this.mensagemErro =
+            'Não foi possível excluir a equipe. Verifique a conexão com o servidor.';
+        },
+      });
   }
 
   get equipesFiltradas(): Equipe[] {

@@ -22,4 +22,8 @@ export class EquipeService {
   atualizarEquipe(id: number, equipe: NovaEquipe): Observable<Equipe> {
     return this.http.put<Equipe>(`${this.apiUrl}/${id}`, equipe);
   }
+
+  excluirEquipe(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

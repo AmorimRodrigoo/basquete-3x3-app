@@ -48,4 +48,11 @@ public class EquipeService {
         Equipe atualizada = equipeRepository.save(equipe);
         return EquipeResponse.fromEntity(atualizada);
     }
+
+    @Transactional
+    public void excluir(Long id) {
+        Equipe equipe = equipeRepository.findById(id)
+                .orElseThrow(() -> new EquipeNotFoundException(id));
+        equipeRepository.delete(equipe);
+    }
 }

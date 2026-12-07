@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a6d7b9e4-3f21-4c88-9b7a-3x3basquete01",
     "name": "Basquete 3x3 - API de Equipes",
-    "description": "Collection oficial para validação dos endpoints REST de gerenciamento de equipes do Torneio de Basquete 3x3 (POST, GET e PUT /api/equipes).",
+    "description": "Collection oficial para validação dos endpoints REST de gerenciamento de equipes e sorteio de chaveamento de playoffs do Torneio de Basquete 3x3 (POST, GET, PUT, DELETE /api/equipes e /api/chaveamento).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -252,6 +252,119 @@
           ]
         },
         "description": "Valida que a API rejeita cadastros com campos obrigatórios em branco."
+      },
+      "response": []
+    },
+    {
+      "name": "POST - Sortear Chaveamento (Playoffs)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Chaveamento deve conter Chave A, Chave B e Grande Final', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.gerado).to.eql(true);",
+              "    pm.expect(jsonData.chaveA).to.be.an('array').and.not.be.empty;",
+              "    pm.expect(jsonData.chaveB).to.be.an('array').and.not.be.empty;",
+              "    pm.expect(jsonData.grandeFinal).to.be.an('object');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/chaveamento/sortear",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chaveamento",
+            "sortear"
+          ]
+        },
+        "description": "Gera (ou refaz) o sorteio do chaveamento em formato de playoffs dividindo em Chave A e Chave B (1º inscrito x último inscrito, 2º x penúltimo, etc.). Requer pelo menos 2 equipes cadastradas."
+      },
+      "response": []
+    },
+    {
+      "name": "GET - Consultar Chaveamento Atual",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Resposta deve retornar estrutura do chaveamento', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('gerado');",
+              "    pm.expect(jsonData.chaveA).to.be.an('array');",
+              "    pm.expect(jsonData.chaveB).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/chaveamento",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chaveamento"
+          ]
+        },
+        "description": "Retorna o chaveamento de playoffs salvo no PostgreSQL e indica se está desatualizado após alterações na lista de equipes."
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE - Excluir Equipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/equipes/{{ultimaEquipeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipes",
+            "{{ultimaEquipeId}}"
+          ]
+        },
+        "description": "Remove a equipe criada no teste POST utilizando o ID armazenado em ultimaEquipeId e retorna HTTP 204."
       },
       "response": []
     }

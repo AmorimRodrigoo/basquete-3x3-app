@@ -34,8 +34,11 @@
       [equipeSelecionadaId]="equipeEmEdicao?.id ?? null"
       (equipesAtualizadas)="onEquipesAtualizadas($event)"
       (editarEquipe)="onSelecionarEdicao($event)"
+      (equipeExcluida)="onEquipeExcluida($event)"
     ></app-equipe-list>
   </main>
+
+  <app-chaveamento [totalEquipes]="totalEquipes"></app-chaveamento>
 
   <footer class="footer">
     <span>Basquete 3x3 App &middot; Angular + Spring Boot + PostgreSQL</span>

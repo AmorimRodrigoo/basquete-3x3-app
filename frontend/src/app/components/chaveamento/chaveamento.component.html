@@ -1,0 +1,239 @@
+<section class="bracket-card" aria-labelledby="titulo-chaveamento">
+  <header class="bracket-card__header">
+    <div>
+      <span class="bracket-card__eyebrow">Playoffs &bull; Mata-Mata 3x3</span>
+      <h2 id="titulo-chaveamento" class="bracket-card__title">
+        Chaveamento de Playoffs (Chave A &amp; Chave B)
+      </h2>
+      <p class="bracket-card__subtitle">
+        Pareamento por ordem de inscrição: 1º inscrito enfrenta o último inscrito, 2º enfrenta o
+        penúltimo, divididos entre Chave A e Chave B até a Grande Final.
+      </p>
+    </div>
+
+    <div class="bracket-card__actions">
+      @if (chaveamento?.gerado && chaveamento?.geradoEm) {
+        <span class="meta-pill">
+          Sorteado em {{ chaveamento?.geradoEm | date: 'dd/MM HH:mm' }}
+          ({{ chaveamento?.totalEquipes }} times)
+        </span>
+      }
+
+      <button
+        type="button"
+        class="btn-draw"
+        [class.btn-draw--highlight]="chaveamento?.desatualizado"
+        (click)="sortear()"
+        [disabled]="!podeSortear"
+      >
+        @if (sorteando) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Sorteando...</span>
+        } @else if (chaveamento?.gerado) {
+          <span>Refazer Sorteio</span>
+        } @else {
+          <span>Sortear Chaveamento</span>
+        }
+      </button>
+    </div>
+  </header>
+
+  @if (chaveamento?.gerado && chaveamento?.desatualizado) {
+    <div class="banner banner--warning" role="status">
+      <strong>Lista de equipes alterada!</strong>
+      O chaveamento exibido foi gerado para {{ chaveamento?.totalEquipes }} equipe(s), mas há
+      {{ equipesDisponiveis }} equipe(s) cadastrada(s) no momento. Clique em
+      <strong>Refazer Sorteio</strong> para atualizar os confrontos.
+    </div>
+  }
+
+  @if (mensagemSucesso) {
+    <div class="banner banner--success" role="status" aria-live="polite">
+      {{ mensagemSucesso }}
+    </div>
+  }
+
+  @if (mensagemErro) {
+    <div class="banner banner--error" role="alert">
+      {{ mensagemErro }}
+    </div>
+  }
+
+  @if (carregando && !chaveamento) {
+    <div class="bracket-empty">
+      <div class="loader" aria-hidden="true"></div>
+      <p>Carregando chaveamento dos playoffs...</p>
+    </div>
+  } @else if (!chaveamento?.gerado) {
+    <div class="bracket-empty">
+      <p class="bracket-empty__title">Nenhum chaveamento sorteado ainda</p>
+      @if (equipesDisponiveis < 2) {
+        <p class="bracket-empty__desc">
+          Cadastre pelo menos <strong>2 equipes</strong> acima para liberar o sorteio dos playoffs.
+        </p>
+      } @else {
+        <p class="bracket-empty__desc">
+          Há <strong>{{ equipesDisponiveis }} equipes</strong> inscritas prontas para os playoffs.
+          Clique em <strong>Sortear Chaveamento</strong> para montar as Chaves A e B.
+        </p>
+      }
+    </div>
+  } @else {
+    <div class="bracket-scroll">
+      <div class="bracket-board">
+        <!-- CHAVE A (Esquerda -> Centro) -->
+        <div class="bracket-wing bracket-wing--a">
+          <div class="wing-label wing-label--a">Chave A</div>
+          <div class="rounds-row">
+            @for (rodada of chaveamento?.chaveA; track rodada.rodada) {
+              <div class="round-col">
+                <h3 class="round-col__title">{{ rodada.nomeRodada }}</h3>
+                <div class="round-col__matches">
+                  @for (partida of rodada.partidas; track partida.codigoJogo) {
+                    <article
+                      class="match-card match-card--a"
+                      [class.match-card--bye]="partida.bye"
+                    >
+                      <div class="match-card__head">
+                        <span class="match-code match-code--a">{{ partida.codigoJogo }}</span>
+                        @if (partida.bye) {
+                          <span class="bye-pill">BYE &bull; Avança</span>
+                        }
+                      </div>
+
+                      <div
+                        class="match-slot"
+                        [class.match-slot--placeholder]="!partida.equipe1Id"
+                      >
+                        @if (partida.equipe1Seed) {
+                          <span class="seed-pill">#{{ partida.equipe1Seed }}</span>
+                        }
+                        <span class="team-name">{{ partida.equipe1Nome || 'A definir' }}</span>
+                        @if (partida.equipe1Id) {
+                          <span class="id-tag">ID {{ partida.equipe1Id }}</span>
+                        }
+                      </div>
+
+                      <div
+                        class="match-slot"
+                        [class.match-slot--placeholder]="!partida.equipe2Id"
+                        [class.match-slot--bye]="partida.bye"
+                      >
+                        @if (partida.equipe2Seed) {
+                          <span class="seed-pill">#{{ partida.equipe2Seed }}</span>
+                        }
+                        <span class="team-name">{{ partida.equipe2Nome || 'A definir' }}</span>
+                        @if (partida.equipe2Id) {
+                          <span class="id-tag">ID {{ partida.equipe2Id }}</span>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- GRANDE FINAL (Centro) -->
+        @if (chaveamento?.grandeFinal; as final) {
+          <div class="bracket-center">
+            <div class="trophy-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+            </div>
+            <h3 class="final-title">Grande Final</h3>
+            <article class="match-card match-card--final">
+              <div class="match-card__head">
+                <span class="match-code match-code--final">{{ final.codigoJogo }}</span>
+                <span class="final-tag">Decisão 3x3</span>
+              </div>
+
+              <div class="match-slot" [class.match-slot--placeholder]="!final.equipe1Id">
+                @if (final.equipe1Seed) {
+                  <span class="seed-pill">#{{ final.equipe1Seed }}</span>
+                }
+                <span class="team-name">{{ final.equipe1Nome || 'Campeão Chave A' }}</span>
+                @if (final.equipe1Id) {
+                  <span class="id-tag">ID {{ final.equipe1Id }}</span>
+                }
+              </div>
+
+              <div class="final-vs">VS</div>
+
+              <div class="match-slot" [class.match-slot--placeholder]="!final.equipe2Id">
+                @if (final.equipe2Seed) {
+                  <span class="seed-pill">#{{ final.equipe2Seed }}</span>
+                }
+                <span class="team-name">{{ final.equipe2Nome || 'Campeão Chave B' }}</span>
+                @if (final.equipe2Id) {
+                  <span class="id-tag">ID {{ final.equipe2Id }}</span>
+                }
+              </div>
+            </article>
+          </div>
+        }
+
+        <!-- CHAVE B (Centro <- Direita, espelhada) -->
+        <div class="bracket-wing bracket-wing--b">
+          <div class="wing-label wing-label--b">Chave B</div>
+          <div class="rounds-row">
+            @for (rodada of chaveBInvertida; track rodada.rodada) {
+              <div class="round-col">
+                <h3 class="round-col__title">{{ rodada.nomeRodada }}</h3>
+                <div class="round-col__matches">
+                  @for (partida of rodada.partidas; track partida.codigoJogo) {
+                    <article
+                      class="match-card match-card--b"
+                      [class.match-card--bye]="partida.bye"
+                    >
+                      <div class="match-card__head">
+                        <span class="match-code match-code--b">{{ partida.codigoJogo }}</span>
+                        @if (partida.bye) {
+                          <span class="bye-pill">BYE &bull; Avança</span>
+                        }
+                      </div>
+
+                      <div
+                        class="match-slot"
+                        [class.match-slot--placeholder]="!partida.equipe1Id"
+                      >
+                        @if (partida.equipe1Seed) {
+                          <span class="seed-pill seed-pill--b">#{{ partida.equipe1Seed }}</span>
+                        }
+                        <span class="team-name">{{ partida.equipe1Nome || 'A definir' }}</span>
+                        @if (partida.equipe1Id) {
+                          <span class="id-tag">ID {{ partida.equipe1Id }}</span>
+                        }
+                      </div>
+
+                      <div
+                        class="match-slot"
+                        [class.match-slot--placeholder]="!partida.equipe2Id"
+                        [class.match-slot--bye]="partida.bye"
+                      >
+                        @if (partida.equipe2Seed) {
+                          <span class="seed-pill seed-pill--b">#{{ partida.equipe2Seed }}</span>
+                        }
+                        <span class="team-name">{{ partida.equipe2Nome || 'A definir' }}</span>
+                        @if (partida.equipe2Id) {
+                          <span class="id-tag">ID {{ partida.equipe2Id }}</span>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

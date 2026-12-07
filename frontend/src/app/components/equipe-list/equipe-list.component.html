@@ -75,13 +75,24 @@
                 <span class="city-tag">{{ equipe.cidade }}</span>
               </td>
               <td class="col-actions">
-                <button
-                  type="button"
-                  class="btn-edit"
-                  (click)="editarEquipe.emit(equipe)"
-                >
-                  {{ equipe.id === equipeSelecionadaId ? 'Editando' : 'Editar' }}
-                </button>
+                <div class="actions-group">
+                  <button
+                    type="button"
+                    class="btn-edit"
+                    (click)="editarEquipe.emit(equipe)"
+                    [disabled]="excluindoId === equipe.id"
+                  >
+                    {{ equipe.id === equipeSelecionadaId ? 'Editando' : 'Editar' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-delete"
+                    (click)="onExcluir(equipe)"
+                    [disabled]="excluindoId === equipe.id"
+                  >
+                    {{ excluindoId === equipe.id ? '...' : 'Excluir' }}
+                  </button>
+                </div>
               </td>
             </tr>
           }
