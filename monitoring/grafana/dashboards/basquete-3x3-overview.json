@@ -1,10 +1,10 @@
 {
   "uid": "basquete-3x3-overview",
   "title": "Basquete 3x3 - Visão Geral do Torneio",
-  "tags": ["basquete-3x3", "postgresql", "torneio"],
+  "tags": ["basquete-3x3", "postgresql", "zabbix", "aws", "torneio"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "15s",
   "panels": [
     {
@@ -15,7 +15,7 @@
         "type": "postgres",
         "uid": "postgres-basquete3x3"
       },
-      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 0 },
       "targets": [
         {
           "refId": "A",
@@ -44,7 +44,7 @@
         "type": "postgres",
         "uid": "postgres-basquete3x3"
       },
-      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 0 },
       "targets": [
         {
           "refId": "A",
@@ -91,6 +91,112 @@
           "rawSql": "SELECT id, nome_time AS \"Nome do Time\", capitao AS \"Capitão\", cidade AS \"Cidade\", criado_em AS \"Inscrito em\" FROM equipes ORDER BY id DESC LIMIT 20;"
         }
       ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Uso de CPU - AWS EC2 (Zabbix)",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 15 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix-api"
+          },
+          "queryType": "0",
+          "group": { "filter": "/.*/" },
+          "host": { "filter": "Zabbix server" },
+          "itemTag": { "filter": "" },
+          "item": { "filter": "CPU utilization" },
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false
+          },
+          "resultFormat": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "thresholds" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Uso de Memória RAM - AWS EC2 (Zabbix)",
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "zabbix-api"
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 15 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "alexanderzobnin-zabbix-datasource",
+            "uid": "zabbix-api"
+          },
+          "queryType": "0",
+          "group": { "filter": "/.*/" },
+          "host": { "filter": "Zabbix server" },
+          "itemTag": { "filter": "" },
+          "item": { "filter": "Memory utilization" },
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false
+          },
+          "resultFormat": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": { "mode": "thresholds" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "fillOpacity": 20,
+            "showPoints": "never"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 75 },
+              { "color": "red", "value": 90 }
+            ]
+          }
+        }
+      }
     }
   ]
 }
