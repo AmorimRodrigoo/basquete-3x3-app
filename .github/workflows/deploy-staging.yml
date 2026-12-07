@@ -1,4 +1,4 @@
-name: Deploy Staging (GCP)
+name: Deploy Staging (AWS EC2)
 
 on:
   push:
@@ -7,19 +7,19 @@ on:
 
 jobs:
   deploy:
-    name: Deploy na VM GCP (Staging)
+    name: Deploy na EC2 AWS (Staging)
     runs-on: ubuntu-latest
 
     steps:
-      - name: Conectar na VM GCP via SSH e atualizar containers
+      - name: Conectar na instância EC2 via SSH e atualizar containers
         uses: appleboy/ssh-action@v1.2.0
         with:
-          host: ${{ secrets.GCP_HOST }}
-          username: ${{ secrets.GCP_USERNAME }}
-          key: ${{ secrets.GCP_SSH_KEY }}
+          host: ${{ secrets.AWS_HOST }}
+          username: ${{ secrets.AWS_USERNAME }}
+          key: ${{ secrets.AWS_SSH_KEY }}
           script: |
             set -e
-            TARGET_DIR="${{ vars.GCP_STAGING_DIR }}"
+            TARGET_DIR="${{ vars.AWS_STAGING_DIR }}"
             cd "${TARGET_DIR:-$HOME/basquete-3x3-app}"
             git fetch origin
             git checkout staging

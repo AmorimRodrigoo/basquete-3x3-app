@@ -1,6 +1,6 @@
 # Sistema de Gerenciamento de Torneios de Basquete 3x3
 
-Aplicação web full-stack em arquitetura monorepo para cadastro e gerenciamento de equipes de torneios amadores de **Basquete 3x3**, com infraestrutura containerizada via Docker Compose, pipeline de CI/CD para Google Cloud Platform (GCP) com GitHub Actions e observabilidade completa com Zabbix e Grafana.
+Aplicação web full-stack em arquitetura monorepo para cadastro e gerenciamento de equipes de torneios amadores de **Basquete 3x3**, com infraestrutura containerizada via Docker Compose, pipeline de CI/CD para Amazon Web Services (AWS) com GitHub Actions e observabilidade completa com Zabbix e Grafana.
 
 ## Stack Tecnológico
 
@@ -8,7 +8,7 @@ Aplicação web full-stack em arquitetura monorepo para cadastro e gerenciamento
 - **Back-end:** Java 21 + Spring Boot (Spring Web MVC, Spring Data JPA, Validation, Flyway)
 - **Banco de Dados:** PostgreSQL 16
 - **Containers / Orquestração:** Docker & Docker Compose
-- **Nuvem (Produção / Staging):** Google Cloud Platform (Compute Engine — Ubuntu)
+- **Nuvem (Produção / Staging):** Amazon Web Services (AWS EC2 — Ubuntu, instância única com EBS, Elastic IP e Security Group)
 - **CI/CD:** GitHub Actions (`appleboy/ssh-action`)
 - **Monitoramento:** Zabbix (Server, Web Nginx, Agent) + Grafana
 - **Testes / Documentação de API:** Postman
@@ -113,12 +113,12 @@ A collection pronta com scripts automatizados de validação (`pm.response.to.ha
 
 ### Como publicar a documentação pública no Postman
 1. Importe `postman/basquete-3x3.postman_collection.json` no Postman.
-2. Execute o **Collection Runner** contra `http://localhost:8080` (ou IP público da VM GCP) para validar todos os testes.
+2. Execute o **Collection Runner** contra `http://localhost:8080` (ou Elastic IP público da instância EC2 na AWS) para validar todos os testes.
 3. Clique em **View Documentation -> Publish** na Collection e substitua o placeholder acima pelo link público gerado.
 
 ---
 
-## Pipeline CI/CD (GitHub Actions + GCP)
+## Pipeline CI/CD (GitHub Actions + AWS EC2)
 
 O fluxo Git utiliza 3 branches principais:
 - `develop`: desenvolvimento contínuo e integração de funcionalidades.
@@ -126,14 +126,14 @@ O fluxo Git utiliza 3 branches principais:
 - `master`: produção — cada `push` aciona `.github/workflows/deploy-master.yml`.
 
 ### Secrets obrigatórios no GitHub (`Settings -> Secrets and variables -> Actions`)
-- `GCP_HOST`: IP externo da instância Compute Engine (Ubuntu).
-- `GCP_USERNAME`: Usuário SSH da VM no GCP.
-- `GCP_SSH_KEY`: Chave privada SSH correspondente à chave pública configurada na VM.
+- `AWS_HOST`: Elastic IP (ou IP público) da instância EC2 (Ubuntu).
+- `AWS_USERNAME`: Usuário SSH da instância EC2 (padrão no Ubuntu: `ubuntu`).
+- `AWS_SSH_KEY`: Conteúdo completo da chave privada SSH (`.pem`) do Key Pair associado à EC2.
 
-*(Opcional)* Defina as variáveis de repositório `GCP_STAGING_DIR` e `GCP_PROD_DIR` caso o projeto esteja clonado fora de `~/basquete-3x3-app`.
+*(Opcional)* Defina as variáveis de repositório `AWS_STAGING_DIR` e `AWS_PROD_DIR` caso o projeto esteja clonado fora de `~/basquete-3x3-app`.
 
-### Portas de Firewall na VM do GCP
-Libere no Firewall VPC do GCP as portas TCP: `80` (Frontend), `8080` (API), `8081` (Zabbix Web) e `3000` (Grafana).
+### Regras de Entrada (Security Group na AWS EC2)
+Libere no Security Group da instância EC2 as portas TCP: `22` (SSH), `80` (Frontend), `8080` (API), `8081` (Zabbix Web) e `3000` (Grafana).
 
 ---
 

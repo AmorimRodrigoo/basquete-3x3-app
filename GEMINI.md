@@ -1,14 +1,14 @@
 # Especificação de Projeto: Sistema de Gerenciamento de Torneios de Basquete 3x3
 
 ## 1. Visão Geral do Projeto
-Desenvolvimento de uma aplicação web full-stack para gerenciamento de torneios amadores de Basquete 3x3. O sistema deve contemplar Front-end, Back-end, Banco de Dados, Infraestrutura containerizada, Pipeline de CI/CD em nuvem (GCP) e Monitoramento.
+Desenvolvimento de uma aplicação web full-stack para gerenciamento de torneios amadores de Basquete 3x3. O sistema deve contemplar Front-end, Back-end, Banco de Dados, Infraestrutura containerizada, Pipeline de CI/CD em nuvem (AWS) e Monitoramento.
 
 ## 2. Stack Tecnológico
 - **Front-end:** Angular (TypeScript, HTML, CSS/SCSS).
 - **Back-end:** Java com Spring Boot (Spring Web, Spring Data JPA).
 - **Banco de Dados:** PostgreSQL.
 - **Infraestrutura/Containers:** Docker e Docker Compose.
-- **Nuvem de Produção:** Google Cloud Platform (GCP) - Compute Engine (Ubuntu).
+- **Nuvem de Produção:** Amazon Web Services (AWS) - EC2 (Ubuntu, instância única com EBS, Elastic IP e Security Group).
 - **CI/CD:** GitHub Actions (Deploy automatizado via SSH).
 - **Monitoramento:** Zabbix (Server, Web, Agent) e Grafana.
 - **Testes/Documentação de API:** Postman.
@@ -68,11 +68,11 @@ O arquivo `docker-compose.yml` na raiz deve definir os seguintes serviços em um
 ## 7. Pipeline CI/CD (GitHub Actions)
 - O projeto utilizará Git com 3 branches principais: `develop`, `staging`, e `master`.
 - O workflow (`deploy-master.yml` e `deploy-staging.yml`) deve reagir ao evento de `push` nas respectivas branches.
-- O Action usará `appleboy/ssh-action` para conectar na VM do GCP usando Secrets (`GCP_HOST`, `GCP_USERNAME`, `GCP_SSH_KEY`).
+- O Action usará `appleboy/ssh-action` para conectar na instância EC2 da AWS usando Secrets (`AWS_HOST`, `AWS_USERNAME`, `AWS_SSH_KEY`).
 - Comandos a serem executados na máquina: `git pull`, seguido de `docker-compose up -d --build`.
 
 ## 8. Monitoramento (Zabbix e Grafana)
-- O Zabbix coletará métricas do host da máquina do GCP (CPU, RAM).
+- O Zabbix coletará métricas do host da instância EC2 da AWS (CPU, RAM).
 - O Grafana conectará à API do Zabbix (através de plugin) e ao PostgreSQL para criar dashboards visuais que demonstram a saúde da aplicação.
 
 ## 9. Requisitos do Postman
