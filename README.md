@@ -122,7 +122,7 @@ curl -X PUT http://localhost:8080/api/equipes/1 \
 A collection pronta com scripts automatizados de validação (`pm.response.to.have.status(201)`, `pm.response.to.have.status(200)` e validação de contrato JSON) está disponível em:
 
 - Arquivo da Collection: [`postman/basquete-3x3.postman_collection.json`](postman/basquete-3x3.postman_collection.json)
-- **Link da Documentação Pública no Postman:** [Basquete 3x3 - API de Equipes (Postman Docs)](https://documenter.getpostman.com/view/60182914/2sBYPwZYcG)
+- **Link da Documentação Pública no Postman:** [Basquete 3x3 - API de Equipes (Postman Docs)](https://documenter.getpostman.com/view/60182914/2sBYPwZYgc)
 
 ### Como executar os testes no Postman
 1. Importe `postman/basquete-3x3.postman_collection.json` no Postman.

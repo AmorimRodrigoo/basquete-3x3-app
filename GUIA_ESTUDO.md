@@ -195,4 +195,4 @@ docker stats --no-stream
 ## 8. Postman — Testes Automatizados e Documentação Pública (1,0 ponto)
 
 - **`postman/basquete-3x3.postman_collection.json`**: 5 requisições com scripts `pm.test` validando `POST 201`, `GET 200`, `PUT 200`, `PUT 404` e `POST 400`, além de contrato JSON e captura dinâmica de `ultimaEquipeId`.
-- **Documentação Pública:** `https://documenter.getpostman.com/view/60182914/2sBYPwZYcG` (linkada no `README.md`).
+- **Documentação Pública:** `https://documenter.getpostman.com/view/60182914/2sBYPwZYgc` (linkada no `README.md`).
