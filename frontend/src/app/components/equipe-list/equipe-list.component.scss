@@ -175,6 +175,33 @@
   font-size: 0.83rem;
 }
 
+.col-actions {
+  width: 6.5rem;
+  text-align: right;
+}
+
+.btn-edit {
+  padding: 0.38rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--accent-amber);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+
+  &:hover {
+    border-color: var(--accent-orange);
+    background: rgba(249, 115, 22, 0.14);
+    color: #ffffff;
+  }
+}
+
+.table tbody tr.row-editing {
+  background: rgba(249, 115, 22, 0.12);
+}
+
 .state {
   padding: 2.75rem 1.5rem;
   text-align: center;

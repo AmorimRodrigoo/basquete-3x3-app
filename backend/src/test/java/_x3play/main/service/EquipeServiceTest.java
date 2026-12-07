@@ -1,14 +1,17 @@
 package _x3play.main.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import _x3play.main.dto.EquipeRequest;
 import _x3play.main.dto.EquipeResponse;
+import _x3play.main.exception.EquipeNotFoundException;
 import _x3play.main.model.Equipe;
 import _x3play.main.repository.EquipeRepository;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -55,5 +58,36 @@ class EquipeServiceTest {
         assertThat(lista).hasSize(2);
         assertThat(lista.get(0).id()).isEqualTo(2L);
         assertThat(lista.get(1).id()).isEqualTo(1L);
+    }
+
+    @Test
+    void deveAtualizarEquipeExistenteComTrim() {
+        Equipe existente = new Equipe("Time Antigo", "João", "Santos");
+        existente.setId(5L);
+
+        when(equipeRepository.findById(5L)).thenReturn(Optional.of(existente));
+        when(equipeRepository.save(any(Equipe.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        EquipeResponse resultado = equipeService.atualizar(
+                5L,
+                new EquipeRequest("  Time Novo ", " Maria ", " Campinas ")
+        );
+
+        assertThat(resultado.id()).isEqualTo(5L);
+        assertThat(resultado.nomeTime()).isEqualTo("Time Novo");
+        assertThat(resultado.capitao()).isEqualTo("Maria");
+        assertThat(resultado.cidade()).isEqualTo("Campinas");
+    }
+
+    @Test
+    void deveLancarExcecaoAoAtualizarEquipeInexistente() {
+        when(equipeRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> equipeService.atualizar(
+                999L,
+                new EquipeRequest("Time", "Capitão", "Cidade")
+        ))
+                .isInstanceOf(EquipeNotFoundException.class)
+                .hasMessageContaining("999");
     }
 }

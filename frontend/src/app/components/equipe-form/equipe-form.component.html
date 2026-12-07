@@ -1,9 +1,17 @@
 <section class="card" aria-labelledby="titulo-formulario">
   <header class="card__header">
-    <span class="card__eyebrow">Inscrição Oficial</span>
-    <h2 id="titulo-formulario" class="card__title">Cadastrar Equipe</h2>
+    <span class="card__eyebrow">
+      {{ modoEdicao ? 'Edição de Equipe #' + equipeEditando?.id : 'Inscrição Oficial' }}
+    </span>
+    <h2 id="titulo-formulario" class="card__title">
+      {{ modoEdicao ? 'Editar Equipe' : 'Cadastrar Equipe' }}
+    </h2>
     <p class="card__subtitle">
-      Registre um trio de Basquete 3x3 para participar do campeonato.
+      {{
+        modoEdicao
+          ? 'Atualize os dados do time selecionado e salve as alterações no banco.'
+          : 'Registre um trio de Basquete 3x3 para participar do campeonato.'
+      }}
     </p>
   </header>
 
@@ -77,13 +85,26 @@
       </div>
     }
 
-    <button type="submit" class="btn-submit" [disabled]="enviando">
-      @if (enviando) {
-        <span class="spinner" aria-hidden="true"></span>
-        <span>Inscrevendo equipe...</span>
-      } @else {
-        <span>Inscrever Equipe</span>
+    <div class="form__actions">
+      <button type="submit" class="btn-submit" [disabled]="enviando">
+        @if (enviando) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>{{ modoEdicao ? 'Salvando alterações...' : 'Inscrevendo equipe...' }}</span>
+        } @else {
+          <span>{{ modoEdicao ? 'Salvar Alterações' : 'Inscrever Equipe' }}</span>
+        }
+      </button>
+
+      @if (modoEdicao) {
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="cancelarEdicao()"
+          [disabled]="enviando"
+        >
+          Cancelar edição
+        </button>
       }
-    </button>
+    </div>
   </form>
 </section>

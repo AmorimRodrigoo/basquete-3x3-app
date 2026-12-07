@@ -18,4 +18,8 @@ export class EquipeService {
   criarEquipe(equipe: NovaEquipe): Observable<Equipe> {
     return this.http.post<Equipe>(this.apiUrl, equipe);
   }
+
+  atualizarEquipe(id: number, equipe: NovaEquipe): Observable<Equipe> {
+    return this.http.put<Equipe>(`${this.apiUrl}/${id}`, equipe);
+  }
 }

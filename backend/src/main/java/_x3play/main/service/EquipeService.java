@@ -2,6 +2,7 @@ package _x3play.main.service;
 
 import _x3play.main.dto.EquipeRequest;
 import _x3play.main.dto.EquipeResponse;
+import _x3play.main.exception.EquipeNotFoundException;
 import _x3play.main.model.Equipe;
 import _x3play.main.repository.EquipeRepository;
 import java.util.List;
@@ -35,5 +36,16 @@ public class EquipeService {
                 .stream()
                 .map(EquipeResponse::fromEntity)
                 .toList();
+    }
+
+    @Transactional
+    public EquipeResponse atualizar(Long id, EquipeRequest request) {
+        Equipe equipe = equipeRepository.findById(id)
+                .orElseThrow(() -> new EquipeNotFoundException(id));
+        equipe.setNomeTime(request.nomeTime().trim());
+        equipe.setCapitao(request.capitao().trim());
+        equipe.setCidade(request.cidade().trim());
+        Equipe atualizada = equipeRepository.save(equipe);
+        return EquipeResponse.fromEntity(atualizada);
     }
 }

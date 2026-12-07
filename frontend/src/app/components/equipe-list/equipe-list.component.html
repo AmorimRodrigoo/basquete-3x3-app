@@ -60,11 +60,12 @@
             <th scope="col">Nome do Time</th>
             <th scope="col">Capitão</th>
             <th scope="col">Cidade</th>
+            <th scope="col" class="col-actions">Ações</th>
           </tr>
         </thead>
         <tbody>
           @for (equipe of equipesFiltradas; track equipe.id) {
-            <tr>
+            <tr [class.row-editing]="equipe.id === equipeSelecionadaId">
               <td class="col-id">
                 <span class="id-pill">{{ equipe.id }}</span>
               </td>
@@ -72,6 +73,15 @@
               <td>{{ equipe.capitao }}</td>
               <td>
                 <span class="city-tag">{{ equipe.cidade }}</span>
+              </td>
+              <td class="col-actions">
+                <button
+                  type="button"
+                  class="btn-edit"
+                  (click)="editarEquipe.emit(equipe)"
+                >
+                  {{ equipe.id === equipeSelecionadaId ? 'Editando' : 'Editar' }}
+                </button>
               </td>
             </tr>
           }

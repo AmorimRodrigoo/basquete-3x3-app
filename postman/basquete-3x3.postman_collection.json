@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "a6d7b9e4-3f21-4c88-9b7a-3x3basquete01",
     "name": "Basquete 3x3 - API de Equipes",
-    "description": "Collection oficial para validação dos endpoints REST de gerenciamento de equipes do Torneio de Basquete 3x3 (POST e GET /api/equipes).",
+    "description": "Collection oficial para validação dos endpoints REST de gerenciamento de equipes do Torneio de Basquete 3x3 (POST, GET e PUT /api/equipes).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -106,6 +106,105 @@
           ]
         },
         "description": "Retorna HTTP 200 com a lista completa de equipes cadastradas no torneio."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Atualizar Equipe",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Resposta deve retornar os dados atualizados da equipe', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('object');",
+              "    pm.expect(String(jsonData.id)).to.eql(pm.collectionVariables.get('ultimaEquipeId'));",
+              "    pm.expect(jsonData.nomeTime).to.eql('Street Kings 3x3 Pro');",
+              "    pm.expect(jsonData.capitao).to.eql('Lucas Silva');",
+              "    pm.expect(jsonData.cidade).to.eql('Campinas');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomeTime\": \"Street Kings 3x3 Pro\",\n  \"capitao\": \"Lucas Silva\",\n  \"cidade\": \"Campinas\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipes/{{ultimaEquipeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipes",
+            "{{ultimaEquipeId}}"
+          ]
+        },
+        "description": "Atualiza os dados de uma equipe existente no PostgreSQL utilizando o ID salvo no POST anterior e retorna HTTP 200."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT - Equipe Inexistente (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code deve ser 404 Not Found para ID inexistente', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Resposta deve informar erro 404 com mensagem', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.status).to.eql(404);",
+              "    pm.expect(jsonData.message).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nomeTime\": \"Time Inexistente\",\n  \"capitao\": \"Carlos\",\n  \"cidade\": \"Recife\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/equipes/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "equipes",
+            "999999"
+          ]
+        },
+        "description": "Valida que a API retorna HTTP 404 Not Found ao tentar atualizar uma equipe com ID inexistente."
       },
       "response": []
     },

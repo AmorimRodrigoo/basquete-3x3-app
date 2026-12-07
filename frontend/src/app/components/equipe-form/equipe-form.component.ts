@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,6 +18,41 @@ export class EquipeFormComponent {
   private readonly equipeService = inject(EquipeService);
 
   @Output() equipeCadastrada = new EventEmitter<Equipe>();
+  @Output() equipeAtualizada = new EventEmitter<Equipe>();
+  @Output() edicaoCancelada = new EventEmitter<void>();
+
+  private _equipeEmEdicao: Equipe | null = null;
+
+  @Input()
+  set equipeEmEdicao(equipe: Equipe | null) {
+    if (equipe === null && this._equipeEmEdicao === null) {
+      return;
+    }
+
+    this._equipeEmEdicao = equipe;
+    this.mensagemSucesso = '';
+    this.mensagemErro = '';
+
+    if (equipe) {
+      this.form.setValue({
+        nomeTime: equipe.nomeTime,
+        capitao: equipe.capitao,
+        cidade: equipe.cidade,
+      });
+      this.form.markAsPristine();
+      this.form.markAsUntouched();
+    } else {
+      this.form.reset();
+    }
+  }
+
+  get equipeEditando(): Equipe | null {
+    return this._equipeEmEdicao;
+  }
+
+  get modoEdicao(): boolean {
+    return this._equipeEmEdicao !== null;
+  }
 
   readonly form = this.fb.nonNullable.group({
     nomeTime: ['', [Validators.required, Validators.maxLength(120)]],
@@ -51,25 +86,47 @@ export class EquipeFormComponent {
     }
 
     this.enviando = true;
-    this.equipeService
-      .criarEquipe(payload)
+    const equipeEditando = this._equipeEmEdicao;
+    const requisicao$ = equipeEditando
+      ? this.equipeService.atualizarEquipe(equipeEditando.id, payload)
+      : this.equipeService.criarEquipe(payload);
+
+    requisicao$
       .pipe(finalize(() => (this.enviando = false)))
       .subscribe({
         next: (equipeSalva) => {
-          this.mensagemSucesso = `Equipe "${equipeSalva.nomeTime}" inscrita com sucesso!`;
-          this.form.reset();
-          this.equipeCadastrada.emit(equipeSalva);
+          if (equipeEditando) {
+            this.mensagemSucesso = `Equipe "${equipeSalva.nomeTime}" atualizada com sucesso!`;
+            this._equipeEmEdicao = null;
+            this.form.reset();
+            this.equipeAtualizada.emit(equipeSalva);
+          } else {
+            this.mensagemSucesso = `Equipe "${equipeSalva.nomeTime}" inscrita com sucesso!`;
+            this.form.reset();
+            this.equipeCadastrada.emit(equipeSalva);
+          }
         },
         error: (err: HttpErrorResponse) => {
           const campos = err.error?.campos as Record<string, string> | undefined;
           if (campos && Object.keys(campos).length > 0) {
             this.mensagemErro = Object.values(campos).join(' ');
+          } else if (err.error?.message) {
+            this.mensagemErro = err.error.message;
           } else {
-            this.mensagemErro =
-              'Não foi possível cadastrar a equipe. Verifique se a API está disponível.';
+            this.mensagemErro = equipeEditando
+              ? 'Não foi possível atualizar a equipe. Verifique se a API está disponível.'
+              : 'Não foi possível cadastrar a equipe. Verifique se a API está disponível.';
           }
         },
       });
+  }
+
+  cancelarEdicao(): void {
+    this._equipeEmEdicao = null;
+    this.form.reset();
+    this.mensagemSucesso = '';
+    this.mensagemErro = '';
+    this.edicaoCancelada.emit();
   }
 
   campoInvalido(campo: 'nomeTime' | 'capitao' | 'cidade'): boolean {

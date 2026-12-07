@@ -102,6 +102,19 @@ Retorna **HTTP 200 OK** com a lista JSON de todas as equipes cadastradas.
 curl http://localhost:8080/api/equipes
 ```
 
+### `PUT /api/equipes/{id}`
+Atualiza os dados de uma equipe existente no PostgreSQL e retorna **HTTP 200 OK** (ou **HTTP 404 Not Found** caso o ID não exista).
+
+```bash
+curl -X PUT http://localhost:8080/api/equipes/1 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nomeTime": "Street Kings 3x3 Pro",
+    "capitao": "Lucas Silva",
+    "cidade": "Campinas"
+  }'
+```
+
 ---
 
 ## Documentação e Testes da API (Postman)
@@ -109,12 +122,12 @@ curl http://localhost:8080/api/equipes
 A collection pronta com scripts automatizados de validação (`pm.response.to.have.status(201)`, `pm.response.to.have.status(200)` e validação de contrato JSON) está disponível em:
 
 - Arquivo da Collection: [`postman/basquete-3x3.postman_collection.json`](postman/basquete-3x3.postman_collection.json)
-- **Link da Documentação Pública no Postman:** `[INSERIR_LINK_PUBLICO_DO_POSTMAN_AQUI]`
+- **Link da Documentação Pública no Postman:** [Basquete 3x3 - API de Equipes (Postman Docs)](https://documenter.getpostman.com/view/60182914/2sBYPwZYcG)
 
-### Como publicar a documentação pública no Postman
+### Como executar os testes no Postman
 1. Importe `postman/basquete-3x3.postman_collection.json` no Postman.
-2. Execute o **Collection Runner** contra `http://localhost:8080` (ou Elastic IP público da instância EC2 na AWS) para validar todos os testes.
-3. Clique em **View Documentation -> Publish** na Collection e substitua o placeholder acima pelo link público gerado.
+2. Configure a variável `baseUrl` da Collection para `http://localhost:8080` (ou para `http://<ELASTIC_IP>:8080` na instância EC2 da AWS).
+3. Execute o **Collection Runner** para validar todos os testes automatizados (`POST 201`, `GET 200`, `PUT 200`, `PUT 404` e `POST 400`).
 
 ---
 
@@ -141,10 +154,11 @@ Libere no Security Group da instância EC2 as portas TCP: `22` (SSH), `80` (Fron
 
 1. **Zabbix (`http://<HOST>:8081`):**
    - Login padrão: `Admin` / `zabbix`.
-   - O `zabbix-agent` conecta automaticamente ao `zabbix-server-pgsql` utilizando o host `Zabbix server` para coletar métricas de **CPU e RAM** da VM.
+   - O `zabbix-agent` (`zabbix-agent2`) conecta ao `zabbix-server-pgsql` utilizando o host `Zabbix server` com `pid: host` e `/var/run/docker.sock:ro` para coletar métricas de **CPU e RAM da EC2** e **métricas individuais dos containers Docker**.
+   - Em **Data collection -> Hosts -> `Zabbix server`**, configure a interface para DNS `zabbix-agent:10050` e vincule o template oficial **`Docker by Zabbix agent 2`**.
 2. **Grafana (`http://<HOST>:3000`):**
    - Login padrão: `admin` / `admin`.
    - O container já instala automaticamente o plugin oficial `alexanderzobnin-zabbix-app` e provisiona:
      - Datasource **PostgreSQL-Basquete3x3** (conectado ao banco da aplicação).
      - Datasource **Zabbix** (conectado à API JSON-RPC `http://zabbix-web-nginx-pgsql:8080/api_jsonrpc.php`).
-     - Dashboard inicial **Basquete 3x3 - Visão Geral do Torneio** (total de equipes, cidades representadas, gráfico por cidade e tabela de últimas inscrições).
+     - Dashboard **Basquete 3x3 - Visão Geral do Torneio** (métricas de equipes/cidades do PostgreSQL, CPU e RAM do host EC2 via Zabbix, contagem de containers Docker e gráficos de CPU/Memória por container).

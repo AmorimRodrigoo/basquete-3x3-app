@@ -15,9 +15,23 @@ export class AppComponent {
 
   totalEquipes = 0;
   totalCidades = 0;
+  equipeEmEdicao: Equipe | null = null;
 
   onEquipeCadastrada(equipe: Equipe): void {
     this.equipeList?.adicionarEquipe(equipe);
+  }
+
+  onSelecionarEdicao(equipe: Equipe): void {
+    this.equipeEmEdicao = { ...equipe };
+  }
+
+  onEquipeAtualizada(equipe: Equipe): void {
+    this.equipeList?.atualizarEquipe(equipe);
+    this.equipeEmEdicao = null;
+  }
+
+  onEdicaoCancelada(): void {
+    this.equipeEmEdicao = null;
   }
 
   onEquipesAtualizadas(equipes: Equipe[]): void {

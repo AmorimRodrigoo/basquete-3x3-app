@@ -24,8 +24,17 @@
   </header>
 
   <main class="grid">
-    <app-equipe-form (equipeCadastrada)="onEquipeCadastrada($event)"></app-equipe-form>
-    <app-equipe-list (equipesAtualizadas)="onEquipesAtualizadas($event)"></app-equipe-list>
+    <app-equipe-form
+      [equipeEmEdicao]="equipeEmEdicao"
+      (equipeCadastrada)="onEquipeCadastrada($event)"
+      (equipeAtualizada)="onEquipeAtualizada($event)"
+      (edicaoCancelada)="onEdicaoCancelada()"
+    ></app-equipe-form>
+    <app-equipe-list
+      [equipeSelecionadaId]="equipeEmEdicao?.id ?? null"
+      (equipesAtualizadas)="onEquipesAtualizadas($event)"
+      (editarEquipe)="onSelecionarEdicao($event)"
+    ></app-equipe-list>
   </main>
 
   <footer class="footer">

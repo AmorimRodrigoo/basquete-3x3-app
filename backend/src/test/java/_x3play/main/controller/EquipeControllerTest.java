@@ -1,14 +1,17 @@
 package _x3play.main.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import _x3play.main.dto.EquipeRequest;
 import _x3play.main.dto.EquipeResponse;
+import _x3play.main.exception.EquipeNotFoundException;
 import _x3play.main.exception.GlobalExceptionHandler;
 import _x3play.main.service.EquipeService;
 import java.util.List;
@@ -92,5 +95,49 @@ class EquipeControllerTest {
                 .andExpect(jsonPath("$.campos.nomeTime").exists())
                 .andExpect(jsonPath("$.campos.capitao").exists())
                 .andExpect(jsonPath("$.campos.cidade").exists());
+    }
+
+    @Test
+    void deveAtualizarEquipeERetornar200() throws Exception {
+        EquipeResponse resposta = new EquipeResponse(1L, "Street Kings Atualizado", "Lucas M.", "Campinas");
+        when(equipeService.atualizar(eq(1L), any(EquipeRequest.class))).thenReturn(resposta);
+
+        String payload = """
+                {
+                  "nomeTime": "Street Kings Atualizado",
+                  "capitao": "Lucas M.",
+                  "cidade": "Campinas"
+                }
+                """;
+
+        mockMvc.perform(put("/api/equipes/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.nomeTime").value("Street Kings Atualizado"))
+                .andExpect(jsonPath("$.capitao").value("Lucas M."))
+                .andExpect(jsonPath("$.cidade").value("Campinas"));
+    }
+
+    @Test
+    void deveRetornar404AoAtualizarEquipeInexistente() throws Exception {
+        when(equipeService.atualizar(eq(999L), any(EquipeRequest.class)))
+                .thenThrow(new EquipeNotFoundException(999L));
+
+        String payload = """
+                {
+                  "nomeTime": "Time Fantasma",
+                  "capitao": "Carlos",
+                  "cidade": "Recife"
+                }
+                """;
+
+        mockMvc.perform(put("/api/equipes/999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(payload))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Equipe com id 999 não encontrada."));
     }
 }
