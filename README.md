@@ -109,12 +109,12 @@ curl http://localhost:8080/api/equipes
 A collection pronta com scripts automatizados de validação (`pm.response.to.have.status(201)`, `pm.response.to.have.status(200)` e validação de contrato JSON) está disponível em:
 
 - Arquivo da Collection: [`postman/basquete-3x3.postman_collection.json`](postman/basquete-3x3.postman_collection.json)
-- **Link da Documentação Pública no Postman:** `[INSERIR_LINK_PUBLICO_DO_POSTMAN_AQUI]`
+- **Link da Documentação Pública no Postman:** [Basquete 3x3 - API de Equipes (Postman Docs)](https://documenter.getpostman.com/view/60182914/2sBYPwZYcG)
 
-### Como publicar a documentação pública no Postman
+### Como executar os testes no Postman
 1. Importe `postman/basquete-3x3.postman_collection.json` no Postman.
-2. Execute o **Collection Runner** contra `http://localhost:8080` (ou Elastic IP público da instância EC2 na AWS) para validar todos os testes.
-3. Clique em **View Documentation -> Publish** na Collection e substitua o placeholder acima pelo link público gerado.
+2. Configure a variável `baseUrl` da Collection para `http://localhost:8080` (ou para `http://<ELASTIC_IP>:8080` na instância EC2 da AWS).
+3. Execute o **Collection Runner** para validar todos os testes automatizados (`201`, `200` e `400`).
 
 ---
 
